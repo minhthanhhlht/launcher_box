@@ -1,0 +1,17 @@
+<resources>
+    <string name="app_name">Car Launcher</string>
+    <string name="split_service_desc">Only used to split the screen (map on the left, YouTube on the right). It does not read screen content.</string>
+    <string name="split_service_label">Car Launcher - Split screen</string>
+    <string name="map_not_found">Vietmap Live or Google Maps not found</string>
+    <string name="map_tap">Tap to open the map</string>
+    <string name="music_need_access">Permission needed to read music status</string>
+    <string name="open_settings">Open settings</string>
+    <string name="music_none">Nothing is playing</string>
+    <string name="music_unknown">Unknown title</string>
+    <string name="pin_hint">Open the app list and long-press an app to pin it here</string>
+    <string name="split_label">Split screen</string>
+    <string name="split_need_apps">A map app and YouTube must be installed</string>
+    <string name="split_enable_service">Turn on \"Car Launcher - Split screen\" in Accessibility, then tap again</string>
+    <string name="split_left_fail">Could not open the left app</string>
+    <string name="split_right_fail">Could not open the right app</string>
+</resources>

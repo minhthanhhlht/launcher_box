@@ -1,4 +1,17 @@
 <resources>
     <string name="app_name">Car Launcher</string>
     <string name="split_service_desc">Chỉ dùng để chia đôi màn hình (bản đồ bên trái, YouTube bên phải). Không đọc nội dung màn hình.</string>
+    <string name="split_service_label">Car Launcher - Chia đôi màn hình</string>
+    <string name="map_not_found">Chưa tìm thấy Vietmap Live hoặc Google Maps</string>
+    <string name="map_tap">Chạm để mở bản đồ</string>
+    <string name="music_need_access">Cần cấp quyền đọc trạng thái nhạc</string>
+    <string name="open_settings">Mở cài đặt</string>
+    <string name="music_none">Chưa có nhạc đang phát</string>
+    <string name="music_unknown">Không rõ tên</string>
+    <string name="pin_hint">Mở danh sách ứng dụng và giữ lâu một app để ghim vào đây</string>
+    <string name="split_label">2 cửa sổ</string>
+    <string name="split_need_apps">Cần cài bản đồ và YouTube</string>
+    <string name="split_enable_service">Hãy bật \"Car Launcher - Chia đôi màn hình\" trong Trợ năng, rồi bấm lại</string>
+    <string name="split_left_fail">Không mở được app bên trái</string>
+    <string name="split_right_fail">Không mở được app bên phải</string>
 </resources>

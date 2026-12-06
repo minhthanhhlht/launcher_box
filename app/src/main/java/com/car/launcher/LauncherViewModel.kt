@@ -84,11 +84,11 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         val service = SplitService.instance
         if (service == null) {
             ctx.startActivity(Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            return "Hãy bật \"Car Launcher - Chia đôi màn hình\" trong Trợ năng, rồi bấm lại"
+            return ctx.getString(R.string.split_enable_service)
         }
         val pm = ctx.packageManager
-        val leftIntent = pm.getLaunchIntentForPackage(left) ?: return "Không mở được app bên trái"
-        val rightIntent = pm.getLaunchIntentForPackage(right) ?: return "Không mở được app bên phải"
+        val leftIntent = pm.getLaunchIntentForPackage(left) ?: return ctx.getString(R.string.split_left_fail)
+        val rightIntent = pm.getLaunchIntentForPackage(right) ?: return ctx.getString(R.string.split_right_fail)
         val handler = android.os.Handler(android.os.Looper.getMainLooper())
         ctx.startActivity(leftIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         handler.postDelayed({

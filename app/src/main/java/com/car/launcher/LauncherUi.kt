@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -115,13 +116,13 @@ private fun HomeCards(vm: LauncherViewModel) {
 private fun MapCard(nav: AppInfo?, onClick: () -> Unit, modifier: Modifier) {
     CardBox(modifier.clickable(enabled = nav != null, onClick = onClick)) {
         if (nav == null) {
-            Text("Chưa tìm thấy Vietmap Live hoặc Google Maps", fontSize = 24.sp, color = TextDim, modifier = Modifier.align(Alignment.Center))
+            Text(stringResource(R.string.map_not_found), fontSize = 24.sp, color = TextDim, modifier = Modifier.align(Alignment.Center))
         } else {
             Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
                 Image(nav.icon, nav.label, Modifier.size(160.dp))
                 Spacer(Modifier.height(16.dp))
                 Text(nav.label, fontSize = 36.sp, color = Color.White)
-                Text("Chạm để mở bản đồ", fontSize = 22.sp, color = TextDim)
+                Text(stringResource(R.string.map_tap), fontSize = 22.sp, color = TextDim)
             }
         }
     }
@@ -142,7 +143,7 @@ private fun ClockCard(modifier: Modifier) {
     var now by remember { mutableStateOf(Date()) }
     LaunchedEffect(Unit) { while (true) { now = Date(); delay(1000) } }
     val time = remember(now) { SimpleDateFormat("HH:mm", Locale.getDefault()).format(now) }
-    val date = remember(now) { SimpleDateFormat("EEEE, dd/MM/yyyy", Locale("vi")).format(now) }
+    val date = remember(now) { SimpleDateFormat("EEEE, dd/MM/yyyy", Locale.getDefault()).format(now) }
     CardBox(modifier) {
         Column(Modifier.align(Alignment.CenterStart)) {
             Text(time, fontSize = 88.sp, color = Color.White)
@@ -158,16 +159,16 @@ private fun MusicCard(vm: LauncherViewModel, modifier: Modifier) {
     CardBox(modifier) {
         when {
             !ui.hasAccess -> Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("Cần cấp quyền đọc trạng thái nhạc", fontSize = 24.sp, color = Color.White)
+                Text(stringResource(R.string.music_need_access), fontSize = 24.sp, color = Color.White)
                 Spacer(Modifier.height(16.dp))
                 Button(onClick = {
                     ctx.startActivity(
                         Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     )
-                }) { Text("Mở cài đặt", fontSize = 20.sp) }
+                }) { Text(stringResource(R.string.open_settings), fontSize = 20.sp) }
             }
 
-            !ui.active -> Text("Chưa có nhạc đang phát", fontSize = 26.sp, color = TextDim, modifier = Modifier.align(Alignment.Center))
+            !ui.active -> Text(stringResource(R.string.music_none), fontSize = 26.sp, color = TextDim, modifier = Modifier.align(Alignment.Center))
 
             else -> Column(
                 Modifier.fillMaxSize(),
@@ -180,7 +181,7 @@ private fun MusicCard(vm: LauncherViewModel, modifier: Modifier) {
                     } ?: Icon(Icons.Filled.MusicNote, null, tint = TextDim, modifier = Modifier.align(Alignment.Center).size(80.dp))
                 }
                 Spacer(Modifier.height(12.dp))
-                Text(ui.title ?: "Không rõ tên", fontSize = 28.sp, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(ui.title ?: stringResource(R.string.music_unknown), fontSize = 28.sp, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(ui.artist.orEmpty(), fontSize = 20.sp, color = TextDim, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Spacer(Modifier.height(12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(32.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -216,7 +217,7 @@ private fun ShortcutsCard(vm: LauncherViewModel, modifier: Modifier) {
     CardBox(modifier) {
         if (items.isEmpty()) {
             Text(
-                "Mở danh sách ứng dụng và giữ lâu một app để ghim vào đây",
+                stringResource(R.string.pin_hint),
                 fontSize = 22.sp, color = TextDim, modifier = Modifier.align(Alignment.Center),
             )
         } else {
@@ -240,7 +241,7 @@ private fun SplitButton(apps: List<AppInfo>, vm: LauncherViewModel) {
     val yt = apps.firstOrNull { it.packageName == "com.google.android.youtube" }
     Column(
         Modifier.clip(RoundedCornerShape(20.dp)).clickable {
-            val err = if (nav == null || yt == null) "Cần cài bản đồ và YouTube"
+            val err = if (nav == null || yt == null) ctx.getString(R.string.split_need_apps)
             else vm.startSplit(nav.packageName, yt.packageName)
             err?.let { android.widget.Toast.makeText(ctx, it, android.widget.Toast.LENGTH_LONG).show() }
         }.padding(8.dp),
@@ -250,7 +251,7 @@ private fun SplitButton(apps: List<AppInfo>, vm: LauncherViewModel) {
             Icon(Icons.Filled.VerticalSplit, null, tint = Color.Black, modifier = Modifier.size(44.dp))
         }
         Spacer(Modifier.height(6.dp))
-        Text("2 cửa sổ", fontSize = 18.sp, color = Color.White, maxLines = 1)
+        Text(stringResource(R.string.split_label), fontSize = 18.sp, color = Color.White, maxLines = 1)
     }
 }
 

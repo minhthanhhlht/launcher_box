@@ -40,7 +40,7 @@
         <service
             android:name=".SplitService"
             android:exported="true"
-            android:label="Car Launcher - Chia đôi màn hình"
+            android:label="@string/split_service_label"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
             <intent-filter>
                 <action android:name="android.accessibilityservice.AccessibilityService" />

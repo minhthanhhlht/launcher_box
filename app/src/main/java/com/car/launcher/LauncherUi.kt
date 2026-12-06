@@ -90,16 +90,40 @@ private fun DockButton(icon: ImageVector, onClick: () -> Unit) {
 
 @Composable
 private fun HomeCards(vm: LauncherViewModel) {
+    val apps by vm.apps.collectAsStateWithLifecycle()
+    // Bản đồ ưu tiên Vietmap Live, nếu chưa cài thì dùng Google Maps
+    val navApp = remember(apps) {
+        apps.firstOrNull { it.label.contains("vietmap", true) || it.packageName.contains("vietmap", true) }
+            ?: apps.firstOrNull { it.packageName == "com.google.android.apps.maps" }
+    }
     Row(
         Modifier.fillMaxSize().padding(24.dp),
         horizontalArrangement = Arrangement.spacedBy(24.dp),
     ) {
-        MusicCard(vm, Modifier.weight(1.4f).fillMaxHeight())
-        Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(24.dp)) {
-            ClockCard(Modifier.weight(1f).fillMaxWidth())
-            SpeedCard(Modifier.weight(1f).fillMaxWidth())
+        MapCard(navApp, onClick = { navApp?.let { vm.launch(it.packageName) } }, modifier = Modifier.weight(1.2f).fillMaxHeight())
+        Column(Modifier.weight(1.6f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(24.dp)) {
+            Row(Modifier.weight(1.3f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                MusicCard(vm, Modifier.weight(1f).fillMaxHeight())
+                ClockCard(Modifier.weight(1f).fillMaxHeight())
+            }
+            ShortcutsCard(vm, Modifier.weight(0.8f).fillMaxWidth())
         }
-        ShortcutsCard(vm, Modifier.weight(1.2f).fillMaxHeight())
+    }
+}
+
+@Composable
+private fun MapCard(nav: AppInfo?, onClick: () -> Unit, modifier: Modifier) {
+    CardBox(modifier.clickable(enabled = nav != null, onClick = onClick)) {
+        if (nav == null) {
+            Text("Chưa tìm thấy Vietmap Live hoặc Google Maps", fontSize = 24.sp, color = TextDim, modifier = Modifier.align(Alignment.Center))
+        } else {
+            Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
+                Image(nav.icon, nav.label, Modifier.size(160.dp))
+                Spacer(Modifier.height(16.dp))
+                Text(nav.label, fontSize = 36.sp, color = Color.White)
+                Text("Chạm để mở bản đồ", fontSize = 22.sp, color = TextDim)
+            }
+        }
     }
 }
 
@@ -123,18 +147,6 @@ private fun ClockCard(modifier: Modifier) {
         Column(Modifier.align(Alignment.CenterStart)) {
             Text(time, fontSize = 88.sp, color = Color.White)
             Text(date, fontSize = 22.sp, color = TextDim)
-        }
-    }
-}
-
-/** Placeholder: sau này lấy tốc độ từ GPS (LocationManager) nếu box có GPS. */
-@Composable
-private fun SpeedCard(modifier: Modifier) {
-    CardBox(modifier) {
-        Column(Modifier.align(Alignment.CenterStart)) {
-            Text("Thông tin xe", fontSize = 22.sp, color = TextDim)
-            Spacer(Modifier.height(8.dp))
-            Text("Sắp có", fontSize = 40.sp, color = Color.White)
         }
     }
 }
@@ -193,7 +205,14 @@ private fun MediaButton(icon: ImageVector, size: androidx.compose.ui.unit.Dp, fi
 private fun ShortcutsCard(vm: LauncherViewModel, modifier: Modifier) {
     val apps by vm.apps.collectAsStateWithLifecycle()
     val pinned by vm.pinned.collectAsStateWithLifecycle()
-    val items = remember(apps, pinned) { pinned.mapNotNull { p -> apps.firstOrNull { it.packageName == p } } }
+    // Chưa ghim gì thì mặc định hiện YouTube và Google Maps (nếu có)
+    val items = remember(apps, pinned) {
+        if (pinned.isNotEmpty()) pinned.mapNotNull { p -> apps.firstOrNull { it.packageName == p } }
+        else listOfNotNull(
+            apps.firstOrNull { it.packageName == "com.google.android.youtube" },
+            apps.firstOrNull { it.packageName == "com.google.android.apps.maps" },
+        )
+    }
     CardBox(modifier) {
         if (items.isEmpty()) {
             Text(
@@ -201,12 +220,11 @@ private fun ShortcutsCard(vm: LauncherViewModel, modifier: Modifier) {
                 fontSize = 22.sp, color = TextDim, modifier = Modifier.align(Alignment.Center),
             )
         } else {
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(2),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+            Row(
+                Modifier.align(Alignment.Center),
+                horizontalArrangement = Arrangement.spacedBy(24.dp),
             ) {
-                items(items, key = { it.packageName }) { app -> AppTile(app, onClick = { vm.launch(app.packageName) }) }
+                items.take(4).forEach { app -> AppTile(app, onClick = { vm.launch(app.packageName) }) }
             }
         }
     }

@@ -224,9 +224,33 @@ private fun ShortcutsCard(vm: LauncherViewModel, modifier: Modifier) {
                 Modifier.align(Alignment.Center),
                 horizontalArrangement = Arrangement.spacedBy(24.dp),
             ) {
-                items.take(4).forEach { app -> AppTile(app, onClick = { vm.launch(app.packageName) }) }
+                SplitButton(apps, vm)
+                items.take(3).forEach { app -> AppTile(app, onClick = { vm.launch(app.packageName) }) }
             }
         }
+    }
+}
+
+/** Nút "2 cửa sổ": bản đồ (Vietmap, nếu không có thì Google Maps) bên trái, YouTube bên phải. */
+@Composable
+private fun SplitButton(apps: List<AppInfo>, vm: LauncherViewModel) {
+    val ctx = LocalContext.current
+    val nav = apps.firstOrNull { it.label.contains("vietmap", true) || it.packageName.contains("vietmap", true) }
+        ?: apps.firstOrNull { it.packageName == "com.google.android.apps.maps" }
+    val yt = apps.firstOrNull { it.packageName == "com.google.android.youtube" }
+    Column(
+        Modifier.clip(RoundedCornerShape(20.dp)).clickable {
+            val err = if (nav == null || yt == null) "Cần cài bản đồ và YouTube"
+            else vm.startSplit(nav.packageName, yt.packageName)
+            err?.let { android.widget.Toast.makeText(ctx, it, android.widget.Toast.LENGTH_LONG).show() }
+        }.padding(8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(Modifier.size(84.dp).clip(CircleShape).background(Accent), contentAlignment = Alignment.Center) {
+            Icon(Icons.Filled.VerticalSplit, null, tint = Color.Black, modifier = Modifier.size(44.dp))
+        }
+        Spacer(Modifier.height(6.dp))
+        Text("2 cửa sổ", fontSize = 18.sp, color = Color.White, maxLines = 1)
     }
 }
 

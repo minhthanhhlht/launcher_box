@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">Car Launcher</string>
+    <string name="split_service_desc">Chỉ dùng để chia đôi màn hình (bản đồ bên trái, YouTube bên phải). Không đọc nội dung màn hình.</string>
 </resources>

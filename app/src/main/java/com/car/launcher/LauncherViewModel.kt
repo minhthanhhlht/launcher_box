@@ -75,6 +75,35 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /**
+     * Mở [left] rồi chia đôi màn hình và mở [right] ở nửa còn lại.
+     * Trả về thông báo lỗi (nếu có) để hiển thị cho người dùng.
+     */
+    fun startSplit(left: String, right: String): String? {
+        val ctx = getApplication<Application>()
+        val service = SplitService.instance
+        if (service == null) {
+            ctx.startActivity(Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            return "Hãy bật \"Car Launcher - Chia đôi màn hình\" trong Trợ năng, rồi bấm lại"
+        }
+        val pm = ctx.packageManager
+        val leftIntent = pm.getLaunchIntentForPackage(left) ?: return "Không mở được app bên trái"
+        val rightIntent = pm.getLaunchIntentForPackage(right) ?: return "Không mở được app bên phải"
+        val handler = android.os.Handler(android.os.Looper.getMainLooper())
+        ctx.startActivity(leftIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        handler.postDelayed({
+            service.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_TOGGLE_SPLIT_SCREEN)
+            handler.postDelayed({
+                ctx.startActivity(
+                    rightIntent.addFlags(
+                        Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT or Intent.FLAG_ACTIVITY_MULTIPLE_TASK
+                    )
+                )
+            }, 1500)
+        }, 1500)
+        return null
+    }
+
     fun togglePin(packageName: String) {
         val cur = _pinned.value
         savePinned(if (packageName in cur) cur - packageName else (cur + packageName).takeLast(MAX_PINNED))
